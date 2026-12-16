@@ -27,6 +27,7 @@ const homeSectionOptions = [
   { value: "7", label: "Fleet 7", teamsTitle: "Fleet 7 -" },
   { value: "8", label: "Fleet 8", teamsTitle: "Fleet 8 -" },
   { value: "9", label: "Fleet 9", teamsTitle: "Fleet 9 -" },
+  { value: "10", label: "Fleet 10", teamsTitle: "Fleet 10 -" },
   { value: "Misc", label: "Misc Tickets", teamsTitle: "Misc TICKETS" },
 ];
 

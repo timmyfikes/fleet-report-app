@@ -35,6 +35,12 @@ const workbookFleets = [
   { label: "Fleet 8", crews: { A: ["", ""], B: ["", ""], C: ["", ""] } },
 ];
 
+const addedPumpdownFleets = [9, 10, 11].map((number) => ({
+  id: `pumpdown-fleet-${number}`,
+  label: `Fleet ${number}`,
+  crews: { A: ["", ""], B: ["", ""], C: ["", ""] },
+}));
+
 const defaultPeople = Array.from(
   new Set(
     workbookFleets.flatMap((fleet) =>
@@ -117,6 +123,24 @@ const torqueTestShiftTone = {
   C: { background: "#fce7f3", border: "#f9a8d4", color: "#be185d" },
 };
 
+const torqueTestScheduleConfig = {
+  title: "Torque & Test Schedule",
+  heading: "Torque & Test 20/10 Schedule",
+  pdfTitle: "Torque & Test",
+  filePrefix: "torque-test",
+  storageKey: "torqueTestScheduleDraft",
+  backupStorageKey: "torqueTestScheduleDraftBackup",
+  accessKey: "torqueTestScheduleUnlocked",
+  sharedId: "torque-test-current",
+  cycleDays: 30,
+  offDays: 10,
+  rotationDays: 10,
+  shiftTones: torqueTestShiftTone,
+  hideFleets: true,
+  unitLabel: "Torque & Test",
+  defaultOffStartDates: { A: "2026-09-20", B: "2026-08-31", C: "2026-09-10" },
+};
+
 const scheduleConfigs = {
   pumpdown: {
     title: "Pumpdown Schedule",
@@ -133,22 +157,18 @@ const scheduleConfigs = {
     shiftTones: shiftTone,
     hideFleets: false,
   },
-  torqueTest: {
-    title: "Torque & Test Schedule",
-    heading: "Torque & Test 20/10 Schedule",
-    pdfTitle: "Torque & Test",
-    filePrefix: "torque-test",
-    storageKey: "torqueTestScheduleDraft",
-    backupStorageKey: "torqueTestScheduleDraftBackup",
-    accessKey: "torqueTestScheduleUnlocked",
-    sharedId: "torque-test-current",
-    cycleDays: 30,
-    offDays: 10,
-    rotationDays: 10,
-    shiftTones: torqueTestShiftTone,
-    hideFleets: true,
-    unitLabel: "Torque & Test",
-    defaultOffStartDates: { A: "2026-09-20", B: "2026-08-31", C: "2026-09-10" },
+  torqueTest: torqueTestScheduleConfig,
+  mechanic: {
+    ...torqueTestScheduleConfig,
+    title: "Mechanic Schedule",
+    heading: "Mechanic Schedule",
+    pdfTitle: "Mechanic",
+    filePrefix: "mechanic",
+    storageKey: "mechanicScheduleDraft",
+    backupStorageKey: "mechanicScheduleDraftBackup",
+    accessKey: "mechanicScheduleUnlocked",
+    sharedId: "mechanic-current",
+    unitLabel: "Mechanic",
   },
 };
 
@@ -294,8 +314,9 @@ const createInitialSchedule = (config) => ({
   selectedYear: DEFAULT_SELECTED_YEAR,
   people: config.hideFleets ? [] : defaultPeople,
   fleets: config.hideFleets
-    ? [normalizeFleet({ id: "torque-test", label: config.unitLabel, crews: { A: [""], B: [""], C: [""] } }, 0)]
-    : workbookFleets.map((fleet, index) => normalizeFleet({ ...fleet, id: `fleet-${index + 1}` }, index)),
+    ? [normalizeFleet({ id: config.filePrefix, label: config.unitLabel, crews: { A: [""], B: [""], C: [""] } }, 0)]
+    : [...workbookFleets, ...addedPumpdownFleets].map(normalizeFleet),
+  ...(config.hideFleets ? {} : { hasAddedFleets9To11: true }),
   ptoEntries: [],
 });
 
@@ -307,7 +328,12 @@ const normalizeSchedule = (schedule, config) => {
     ? schedule.fleets.map(normalizeFleet)
     : initial.fleets;
   if (config.hideFleets) {
-    fleets = [{ ...fleets[0], id: "torque-test", label: config.unitLabel }];
+    fleets = [{ ...fleets[0], id: config.filePrefix, label: config.unitLabel }];
+  } else if (!schedule.hasAddedFleets9To11) {
+    const missingFleets = addedPumpdownFleets.filter((addition) =>
+      !fleets.some((fleet) => fleet.id === addition.id || fleet.label.toLowerCase() === addition.label.toLowerCase())
+    );
+    fleets = [...fleets, ...missingFleets.map(normalizeFleet)];
   }
   const ptoEntries = Array.isArray(schedule.ptoEntries)
     ? schedule.ptoEntries.map(normalizePtoEntry)
@@ -329,6 +355,7 @@ const normalizeSchedule = (schedule, config) => {
     selectedYear: Number(schedule.selectedYear) || initial.selectedYear,
     people,
     fleets,
+    ...(config.hideFleets ? {} : { hasAddedFleets9To11: true }),
     ptoEntries,
   };
 };
@@ -612,7 +639,7 @@ const buildTorqueTestQuickReferencePdf = (periodStart, periodEnd, rows, config) 
   const cardHeight = 408;
 
   drawRect(page, 0, 0, page.width, page.height, { fill: "#ffffff", stroke: null });
-  drawText(page, "Torque & Test Quick Reference", margin, 28, { size: 20, bold: true });
+  drawText(page, `${config.pdfTitle} Quick Reference`, margin, 28, { size: 20, bold: true });
   drawText(page, `10-day rotation: ${formatDateRange(periodStart, periodEnd)}`, margin, 56, { size: 11, bold: true, color: "#475569" });
   drawText(page, "Current lineup and upcoming shift change", margin, 74, { size: 9, color: "#64748b" });
 
@@ -664,7 +691,7 @@ const buildTorqueTestPersonnelPdf = (fleets, config) => {
   const cardHeight = Math.min(440, Math.max(270, 92 + maxPeople * 30));
 
   drawRect(page, 0, 0, page.width, page.height, { fill: "#ffffff", stroke: null });
-  drawText(page, "Torque & Test Personnel Line Up", margin, 28, { size: 20, bold: true });
+  drawText(page, `${config.pdfTitle} Personnel Line Up`, margin, 28, { size: 20, bold: true });
   drawText(page, "20 days on / 10 days off", margin, 56, { size: 11, bold: true, color: "#475569" });
   drawText(page, "Current A, B, and C shift assignments", margin, 74, { size: 9, color: "#64748b" });
 
@@ -1998,4 +2025,8 @@ export function PumpdownSchedulePage({ isMobile, onBack, onOpenTickets, onOpenPu
 
 export function TorqueTestSchedulePage(props) {
   return <PumpdownSchedulePage {...props} variant="torqueTest" />;
+}
+
+export function MechanicSchedulePage(props) {
+  return <PumpdownSchedulePage {...props} variant="mechanic" />;
 }

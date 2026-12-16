@@ -45,7 +45,7 @@ import { SavedReportsPanel } from "./fleetReport/components/SavedReportsPanel";
 import { DeleteAccessModal } from "./fleetReport/components/DeleteAccessModal";
 import { HelpModal } from "./fleetReport/components/HelpModal";
 import { PumpdownTicketsPage } from "./pumpdown/PumpdownTicketsPage";
-import { PumpdownSchedulePage, TorqueTestSchedulePage } from "./pumpdown/PumpdownSchedulePage";
+import { MechanicSchedulePage, PumpdownSchedulePage, TorqueTestSchedulePage } from "./pumpdown/PumpdownSchedulePage";
 import { FleetAuditPage } from "./fleetAudit/FleetAuditPage";
 import { CalculatorsPage } from "./calculators/CalculatorsPage";
 
@@ -54,6 +54,7 @@ const getInitialPage = () => {
   if (window.location.hash === "#/pumpdown") return "pumpdown";
   if (window.location.hash === "#/pumpdown-schedule") return "pumpdown-schedule";
   if (window.location.hash === "#/torque-test-schedule") return "torque-test-schedule";
+  if (window.location.hash === "#/mechanic-schedule") return "mechanic-schedule";
   if (window.location.hash === "#/fleet-audit") return "fleet-audit";
   if (window.location.hash === "#/calculators") return "calculators";
   return "fleet";
@@ -84,6 +85,7 @@ export default function FleetReportApp() {
       pumpdown: "#/pumpdown",
       "pumpdown-schedule": "#/pumpdown-schedule",
       "torque-test-schedule": "#/torque-test-schedule",
+      "mechanic-schedule": "#/mechanic-schedule",
       "fleet-audit": "#/fleet-audit",
       calculators: "#/calculators",
     };
@@ -877,6 +879,17 @@ ${issueLines}`;
     );
   }
 
+  if (activePage === "mechanic-schedule") {
+    return (
+      <MechanicSchedulePage
+        isMobile={isMobile}
+        onBack={() => navigateToPage("fleet")}
+        onOpenPumpdownSchedule={() => navigateToPage("pumpdown-schedule")}
+        wsEnergyLogo={wsEnergyLogo}
+      />
+    );
+  }
+
   if (activePage === "fleet-audit") {
     return (
       <FleetAuditPage
@@ -910,6 +923,7 @@ ${issueLines}`;
           onOpenPumpdown={() => navigateToPage("pumpdown")}
           onOpenPumpdownSchedule={() => navigateToPage("pumpdown-schedule")}
           onOpenTorqueTestSchedule={() => navigateToPage("torque-test-schedule")}
+          onOpenMechanicSchedule={() => navigateToPage("mechanic-schedule")}
           onOpenFleetAudit={() => navigateToPage("fleet-audit")}
           onOpenCalculators={() => navigateToPage("calculators")}
         />

@@ -1,7 +1,7 @@
 import React from "react";
 import { card, input } from "../config";
 
-export function HeaderCard({ isMobile, activeFleet, fleetTabs, setActiveFleet, setShowHelp, wsEnergyLogo, onOpenPumpdown, onOpenPumpdownSchedule, onOpenTorqueTestSchedule, onOpenFleetAudit, onOpenCalculators }) {
+export function HeaderCard({ isMobile, activeFleet, fleetTabs, setActiveFleet, setShowHelp, wsEnergyLogo, onOpenPumpdown, onOpenPumpdownSchedule, onOpenTorqueTestSchedule, onOpenMechanicSchedule, onOpenFleetAudit, onOpenCalculators }) {
   return (
     <div style={{ ...card, marginBottom: 16, position: "relative" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
@@ -46,10 +46,14 @@ export function HeaderCard({ isMobile, activeFleet, fleetTabs, setActiveFleet, s
               Pumpdown Schedule
             </button>
           ) : null}
-          {onOpenTorqueTestSchedule ? (
+          {[
+            { title: "Torque & Test Schedule", onOpen: onOpenTorqueTestSchedule },
+            { title: "Mechanic Schedule", onOpen: onOpenMechanicSchedule },
+          ].filter(({ onOpen }) => onOpen).map(({ title, onOpen }) => (
             <button
+              key={title}
               type="button"
-              onClick={onOpenTorqueTestSchedule}
+              onClick={onOpen}
               style={{
                 ...input,
                 width: "auto",
@@ -63,9 +67,9 @@ export function HeaderCard({ isMobile, activeFleet, fleetTabs, setActiveFleet, s
                 cursor: "pointer",
               }}
             >
-              Torque &amp; Test Schedule
+              {title}
             </button>
-          ) : null}
+          ))}
           {onOpenFleetAudit ? (
             <button
               type="button"
